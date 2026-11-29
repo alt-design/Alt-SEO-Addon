@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use AltDesign\AltSeo\Support\AltToolsNav;
 use Statamic\Facades\CP\Nav;
 use AltDesign\AltSeo\Events\Seo;
+use AltDesign\AltSeo\Helpers\Data;
 use Statamic\Facades\Permission;
 use Facades\Statamic\Version;
 
@@ -43,6 +44,25 @@ class ServiceProvider extends AddonServiceProvider
     protected $routes = [
         'cp' => __DIR__.'/../routes/cp.php',
     ];
+
+    /**
+     * @var string[] - Run once when a site updates to the version named in the script.
+     */
+    protected $updateScripts = [
+        \AltDesign\AltSeo\UpdateScripts\CopySettingsToResources::class,
+    ];
+
+    /**
+     * Read the settings once per request (or queued job) rather than on every tag.
+     *
+     * @return void
+     */
+    public function register()
+    {
+        parent::register();
+
+        $this->app->scoped(Data::BINDING, fn () => Data::readAddonSettings());
+    }
 
     /**
      * Pull the option into the CP Nav.

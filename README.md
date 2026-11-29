@@ -45,6 +45,24 @@ You can use variables such as {title} | {site_name}
 
 App name and url are taken from .env file so ensure this data is correct. Images must be stored in assets container.
 
+## Where the settings are stored
+
+On Statamic 6 the sitewide settings are Statamic addon settings, so they live wherever the site keeps those:
+
+- `resources/addons/alt-seo.yaml` by default. Commit this file. On a zero-downtime deployment the folder is part of each release, so a change saved in the control panel on the server is lost at the next deploy unless it is committed or the folder is shared between releases.
+- The `addon_settings` table when [statamic/eloquent-driver](https://github.com/statamic/eloquent-driver) has `addon_settings.driver` set to `eloquent`.
+
+On Statamic 4 and 5 they stay in `content/alt-seo/settings.yaml`, as before.
+
+### Updating a Statamic 6 site from 1.6 or earlier
+
+Nothing has to be done for the site to keep working: until the site has addon settings of its own, the addon reads the old `content/alt-seo/settings.yaml`.
+
+1. `composer update alt-design/alt-seo` copies `content/alt-seo/settings.yaml` to `resources/addons/alt-seo.yaml`. Commit the new file. The old file is left where it is and can be deleted once you are happy. (`composer install` does not run the copy; saving the settings once in the control panel does the same job.)
+2. If the site keeps addon settings in the database, deploy and run `php please statamic:eloquent:import-addon-settings` once. It replaces what is in the database with what is in `resources/addons`, so do not run it again after settings have been changed in the control panel.
+
+Text is stored exactly as typed. Statamic reads addon settings as Antlers when saving, so a value with an unfinished `{{` is rejected with a message on the field.
+
 ## Advanced usage
 
 ### Overriding Meta Fields

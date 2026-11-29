@@ -2,6 +2,7 @@
 
 namespace AltDesign\AltSeo\Tests;
 
+use AltDesign\AltSeo\Helpers\Data;
 use AltDesign\AltSeo\ServiceProvider;
 use Statamic\Testing\AddonTestCase;
 
@@ -38,6 +39,10 @@ abstract class TestCase extends AddonTestCase
         $app->bind('filesystems.paths.standard', fn () => __DIR__.'/__fixtures__/storage');
     }
 
+    /**
+     * The old settings file, content/alt-seo/settings.yaml, which Statamic 4 and 5 still use
+     * and Statamic 6 falls back to until a site has addon settings.
+     */
     protected function writeSettings(array $settings): void
     {
         $path = __DIR__.'/__fixtures__/storage/content/alt-seo';
@@ -47,14 +52,40 @@ abstract class TestCase extends AddonTestCase
         }
 
         file_put_contents($path.'/settings.yaml', \Statamic\Facades\YAML::dump($settings));
+
+        $this->app->forgetInstance(Data::BINDING);
+    }
+
+    protected function legacySettingsPath(): string
+    {
+        return __DIR__.'/__fixtures__/storage/content/alt-seo/settings.yaml';
+    }
+
+    /**
+     * Statamic 6 addon settings on the file driver: resources/addons/alt-seo.yaml.
+     */
+    protected function writeAddonSettings(array $settings): void
+    {
+        if (! is_dir(dirname($this->addonSettingsPath()))) {
+            mkdir(dirname($this->addonSettingsPath()), 0777, true);
+        }
+
+        file_put_contents($this->addonSettingsPath(), \Statamic\Facades\YAML::dump($settings));
+
+        $this->app->forgetInstance(Data::BINDING);
+    }
+
+    protected function addonSettingsPath(): string
+    {
+        return resource_path('addons/alt-seo.yaml');
     }
 
     protected function tearDown(): void
     {
-        $settings = __DIR__.'/__fixtures__/storage/content/alt-seo/settings.yaml';
-
-        if (file_exists($settings)) {
-            unlink($settings);
+        foreach ([$this->legacySettingsPath(), $this->addonSettingsPath()] as $file) {
+            if (file_exists($file)) {
+                unlink($file);
+            }
         }
 
         parent::tearDown();
