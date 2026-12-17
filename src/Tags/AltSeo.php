@@ -118,7 +118,24 @@ class AltSeo extends Tags
             return $this->replaceVars($title);
         }
 
-        return $this->context->value('title') . ' | ' . $this->context->value('site')->name;
+        return $this->titleWithSiteName();
+    }
+
+    /**
+     * The page title followed by the site name, unless the title already contains it.
+     *
+     * @return string
+     */
+    private function titleWithSiteName()
+    {
+        $title = (string) $this->context->value('title');
+        $siteName = (string) $this->context->value('site')->name;
+
+        if (mb_stripos($title, $siteName) !== false) {
+            return $title;
+        }
+
+        return $title . ' | ' . $siteName;
     }
 
     /**
@@ -170,7 +187,7 @@ class AltSeo extends Tags
     }
 
     /**
-     * Bring the social title in and return the correct instance.
+     * Bring the social title in and return the correct instance, falling back to the page title.
      *
      * @return array|string|string[]
      */
@@ -186,7 +203,7 @@ class AltSeo extends Tags
             return $this->replaceVars($title);
         }
 
-        return $this->context->value('title') . ' | ' . $this->context->value('site')->name;
+        return $this->getTitle();
     }
 
     /**
