@@ -48,6 +48,7 @@ class AltController {
             $fields->setFields(collect($newFields));
         }
 
+        $contents['tabs']['social']['sections'][0]['fields'] = array_values($theFields);
         $blueprint->setContents($contents);
 
         // Statamic >= V6

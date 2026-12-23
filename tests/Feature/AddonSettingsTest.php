@@ -5,14 +5,6 @@ use AltDesign\AltSeo\UpdateScripts\CopySettingsToResources;
 use Statamic\Facades\User;
 use Statamic\Facades\YAML;
 
-// Statamic 6 has addon settings; 4 and 5 do not, and carry on with the old content file.
-function onStatamic6(): void
-{
-    if (! Data::addonSettingsSupported()) {
-        test()->markTestSkipped('Statamic 6 and up only.');
-    }
-}
-
 function saveThroughControlPanel(array $values)
 {
     return test()
